@@ -1,0 +1,45 @@
+name: Build StackChan Paimon
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out fork
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Build firmware in ESP-IDF 5.5.2 container
+        run: |
+          set -euo pipefail
+          docker run --rm \
+            -v "$PWD":/project \
+            -w /project \
+            espressif/idf:v5.5.2 \
+            python ./scripts/release.py m5stack-core-s3
+
+      - name: Check build outputs
+        run: |
+          set -euo pipefail
+          ls -l build
+          test -f build/xiaozhi.bin
+          test -f build/merged-binary.bin
+
+      - name: Upload firmware artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: stackchan-paimon-firmware
+          retention-days: 14
+          path: |
+            build/xiaozhi.bin
+            build/merged-binary.bin
+            build/bootloader/bootloader.bin
+            build/partition_table/partition-table.bin
+            build/ota_data_initial.bin
+            releases/*.zip
