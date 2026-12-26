@@ -28,7 +28,7 @@ jobs:
         run: |
           set -euo pipefail
           ls -l build
-          test -f build/xiaozhi.bin
+          test -f build/StackChan-XiaoZhi.bin
           test -f build/merged-binary.bin
 
       - name: Upload firmware artifacts
@@ -37,9 +37,8 @@ jobs:
           name: stackchan-paimon-firmware
           retention-days: 14
           path: |
-            build/xiaozhi.bin
+            build/StackChan-XiaoZhi.bin
             build/merged-binary.bin
             build/bootloader/bootloader.bin
             build/partition_table/partition-table.bin
             build/ota_data_initial.bin
-            releases/*.zip
